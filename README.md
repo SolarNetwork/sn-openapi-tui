@@ -7,6 +7,35 @@ either the [SNWS2][snws2] scheme or [HTTP Message Signatures (RFC 9421)][rfc9421
 
 It is built on [openapi-tui][openapi-tui], through SolarNetwork's [fork][fork] of it.
 
+# Get
+
+## Homebrew (macOS and Linux)
+
+You can install `sn-api-explorer` using [Homebrew](https://brew.sh/), from the `SolarNetwork/tap`
+tap's `sn-openapi-tui` package:
+
+```sh
+# add the SolarNetwork tap
+brew tap solarnetwork/tap
+
+# trust the SolarNetwork tap
+brew trust solarnetwork/tap
+
+# install the sn-openapi-tui package
+brew install sn-openapi-tui
+```
+
+The package is for macOS on Apple silicon, and Linux on amd64 or arm64.
+
+## Download
+
+Download the archive for your system from the [latest release][releases]. Unpack it, and run the
+`sn-api-explorer` program inside it, which is `sn-api-explorer.exe` on Windows. On Windows,
+`tar -xzf ARCHIVE.tar.gz` unpacks it.
+
+The Linux programs need glibc 2.38 or later, as in Ubuntu 24.04, Debian 13 or Fedora 39. On older
+systems, such as Ubuntu 22.04, Debian 12 or RHEL 9, build the app from source.
+
 # Use
 
 ```sh
@@ -89,6 +118,16 @@ To build against a local clone of the fork, add this to `Cargo.toml`, but don't 
 openapi-tui = { path = "../openapi-tui" }
 ```
 
+## Releasing
+
+```sh
+config/tools/release.sh 0.2.0
+```
+
+This finishes a git flow release with a signed tag, sets the next development version on
+`develop`, and pushes both branches and the tag. The tag's build makes a draft pre-release on
+GitHub, with an archive for each system. Publishing that release updates the Homebrew tap.
+
 # License
 
 [Apache License 2.0](LICENSE). openapi-tui is under the MIT License.
@@ -97,6 +136,7 @@ openapi-tui = { path = "../openapi-tui" }
 [fork]: https://github.com/SolarNetwork/openapi-tui
 [openapi-tui]: https://github.com/zaghaghi/openapi-tui
 [profiles]: https://solarnetwork.github.io/sn-cli/profiles/
+[releases]: https://github.com/SolarNetwork/sn-openapi-tui/releases
 [rfc9421]: https://github.com/SolarNetwork/solarnetwork/wiki/SolarNet-API-authentication-scheme-Message-Signatures
 [rustup]: https://rustup.rs/
 [snws2]: https://github.com/SolarNetwork/solarnetwork/wiki/SolarNet-API-authentication-scheme-V2

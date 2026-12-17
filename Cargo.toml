@@ -32,3 +32,7 @@ url = "2"
 
 [dev-dependencies]
 tempfile = "3"
+
+[profile.release]
+# smaller binaries, without symbols (on Windows, the debug information is apart in a .pdb file anyway)
+strip = true

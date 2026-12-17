@@ -1,0 +1,83 @@
+name: Release Build
+
+# A tag builds every archive and makes a draft pre-release with them. A pushed release/ branch
+# builds the archives only, as a check before the tag.
+on:
+  push:
+    tags:
+      - '*'
+    branches:
+      - 'release/**'
+
+jobs:
+  build:
+    name: sn-api-explorer on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      matrix:
+        include:
+          - { os: 'ubuntu-24.04', platform: 'linux-amd64' }
+          - { os: 'ubuntu-24.04-arm', platform: 'linux-arm64' }
+          - { os: 'macos-15', platform: 'darwin-arm64' }
+          - { os: 'windows-2025', platform: 'windows-amd64' }
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-about@0.9.3
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Package
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+          if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF_NAME" != "$version" ]]; then
+            echo "::error::The tag $GITHUB_REF_NAME is not the Cargo.toml version $version."
+            exit 1
+          fi
+          exe=sn-api-explorer
+          if [[ "$RUNNER_OS" == Windows ]]; then exe=sn-api-explorer.exe; fi
+          # homebrew-releaser looks for <repo>-<version>-<os>-<arch>.tar.gz
+          name="sn-openapi-tui-$version-${{ matrix.platform }}"
+          mkdir -p "dist/$name"
+          cp "target/release/$exe" LICENSE README.md "dist/$name/"
+          cargo about generate --locked --fail -o "dist/$name/THIRD-PARTY-LICENSES.md" about.hbs
+          "dist/$name/$exe" --version
+          tar -czf "dist/$name.tar.gz" -C dist "$name"
+          echo "ARCHIVE=dist/$name.tar.gz" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.platform }}
+          path: ${{ env.ARCHIVE }}
+          if-no-files-found: error
+
+  release:
+    name: Draft release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Release distribution
+        uses: softprops/action-gh-release@v3
+        with:
+          draft: true
+          prerelease: true
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
+          files: 'dist/*.tar.gz'
+          fail_on_unmatched_files: true
