@@ -1,6 +1,6 @@
 [package]
 name = "sn-openapi-tui"
-version = "0.1.0"
+version = "0.1.1-dev.0"
 edition = "2021"
 description = "A terminal API explorer for SolarNetwork, built on openapi-tui, that signs requests with SolarNetwork tokens"
 license = "Apache-2.0"
