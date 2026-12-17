@@ -835,7 +835,7 @@ dependencies = [
  "libc",
  "option-ext",
  "redox_users",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2218,7 +2218,7 @@ dependencies = [
 [[package]]
 name = "openapi-tui"
 version = "0.10.2"
-source = "git+https://github.com/SolarNetwork/openapi-tui?branch=solarnetwork#a29f4e2a37af23a5cd567f1b6fa4a59f5ae7e2be"
+source = "git+https://github.com/SolarNetwork/openapi-tui?branch=solarnetwork#b3509fad01a8832bb4e0292b3251a27bf749bf31"
 dependencies = [
  "anyhow",
  "arboard",
@@ -2975,7 +2975,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
